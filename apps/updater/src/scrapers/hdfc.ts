@@ -23,9 +23,19 @@ export class HdfcScraper implements BankScraper {
     const rawRows = await this.withBrowserPageFn(this.url, async (page) => {
       await page.waitForFunction(
         () =>
-          (document.body?.innerText ?? "")
-            .toLowerCase()
-            .includes("fixed deposit interest rate less than"),
+          Array.from(document.querySelectorAll("table")).some((table) => {
+            const text = (table.textContent ?? "")
+              .replace(/\u00a0/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+              .toLowerCase();
+            return (
+              text.includes("interest rate (per annum)") &&
+              text.includes("senior citizen rates") &&
+              text.includes("7 - 14 days")
+            );
+          }),
+        undefined,
         { timeout: 20_000 },
       );
 
